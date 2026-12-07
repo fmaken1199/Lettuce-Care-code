@@ -1,8 +1,8 @@
-# Lettuce Care Pakistan (v1.3.2)
+# Lettuce Care (v1.3.2)
 
-**Lettuce Care Pakistan** is a local, Streamlit-based application for classifying lettuce leaf images and producing context-aware crop-care guidance. It combines a selected **EfficientNet-B0 classifier trained with no random erasing and balanced classifier retraining (cRT)** with five deterministic software agents.
+**Lettuce Care** is a local, Streamlit-based application for classifying lettuce leaf images and producing context-aware crop-care guidance. It combines a selected **EfficientNet-B0 classifier trained with no random erasing and balanced classifier retraining (cRT)** with five deterministic software agents. The current release accepts farm locations within Pakistan only (location search, coordinate checks and the bundled soil maps cover Pakistan).
 
-This release accompanies the study **“Two-Stage EfficientNet-B0 Classification with Contextual Care Guidance for Lettuce.”** It contains the selected application checkpoint and the implementation of the care-guidance workflow. It does **not** contain the entire training/ablation pipeline or the original image datasets.
+This release accompanies the study **“Two-Stage EfficientNet-B0 Classification with Contextual Care Guidance for Lettuce.”** It contains the selected application checkpoint, the implementation of the care-guidance workflow, and (in `experiments/`) the training notebooks, engine modules, result tables and per-image test predictions behind the manuscript's classification results. It does **not** contain the original image datasets or the trained weights of the non-deployed runs.
 
 ## 1. Requirements
 
@@ -15,9 +15,9 @@ The included `requirements.txt` declares Streamlit, NumPy, Pillow, PyTorch, torc
 
 ## 2. Download and run
 
-### Step 1. Extract the release
+### Step 1. Get the code
 
-Extract `Pakistan_Lettuce_DSS_v1.3.2_Clean.zip` and open a terminal **inside the extracted `pakistan_lettuce_dss` folder** (the folder containing `app.py` and `requirements.txt`). Keep its subfolders and filenames unchanged.
+Clone this repository (or download it as a ZIP and extract it) and open a terminal **inside the repository folder** (the folder containing `app.py` and `requirements.txt`). Keep its subfolders and filenames unchanged.
 
 ### Step 2. Create a Python environment (recommended)
 
@@ -81,7 +81,7 @@ If you modify the form after generating a result, select **Get recommendations**
 | Reported probability status | Raw softmax scores; no fitted calibration |
 | Provisional confidence policy | Maximum score ≥ 0.80 and top-two margin ≥ 0.15 |
 
-The source verifies the checkpoint identity and class ordering before inference. The deployment manifest records **partial confirmation of the original training transform**: image size and embedded ImageNet normalization are confirmed, while the exact decoder/resize/crop settings are recorded as inherited assumptions. Thus packaging this checkpoint does not, by itself, establish complete training-to-deployment preprocessing equivalence.
+The source verifies the checkpoint identity and class ordering before inference. The application's preprocessing has been **confirmed against the training code** (`experiments/notebooks/B0_Master_10_Experiments.ipynb`): PIL RGB decoding without EXIF transposition, shorter side resized to 224 px with bilinear antialiased interpolation, a 224 × 224 centre crop, and ImageNet normalization inside the model.
 
 **Classes:** Anthracnose; Bacterial; Bottom Rot; Downy Mildew; Healthy; Lettuce Mosaic Virus; Powdery Mildew; Septoria Blight; Viral; Wilt and Leaf Blight.
 
@@ -96,7 +96,7 @@ The application uses **Open-Meteo** for outdoor weather and provides bundled Pak
 ## 6. Project structure
 
 ```text
-pakistan_lettuce_dss/
+Lettuce-Care-code/
 ├── app.py                          # Streamlit interface
 ├── run.bat                         # Windows launcher
 ├── run.sh                          # macOS / Linux launcher
@@ -106,18 +106,21 @@ pakistan_lettuce_dss/
 ├── lettuce_dss/                    # Classifier, agents, rules, providers, reporting
 ├── knowledge/treatment_knowledge_base.json
 ├── data/soilmaps/                  # Packaged Pakistan soil-map subsets
-└── models/noerase_crt_balanced/seed_42/best_weights.pt
+├── models/noerase_crt_balanced/seed_42/best_weights.pt
+└── experiments/                    # Training notebooks, engine modules, results (see experiments/README.md)
 ```
 
 The `runtime/` subdirectories used for temporary files or caches may be created when the application runs.
 
 ## 7. What this release does and does not reproduce
 
-**Included:** selected application model checkpoint, model-identity and integrity checks, inference and preprocessing implementation, five-agent workflow, knowledge base, local soil maps, Streamlit interface, and report exports.
+**Included:**
+- Application: selected checkpoint, model-identity and integrity checks, inference and preprocessing implementation, five-agent workflow, knowledge base, local soil maps, Streamlit interface and report exports.
+- Experiments (`experiments/`): the EfficientNet-B0 training notebooks and engine modules, data-audit and partition records, per-run training histories and timing records, validation and internal-test result tables, saved per-image internal-test predictions for the baseline, no-erasing and proposed configurations (all three seeds), and a script reproducing the paired significance tests.
 
-**Not included:** original source-image datasets, processed dataset and partition manifests, notebooks/scripts for all five training configurations, all seed checkpoints, saved per-image test predictions, or the complete evidence needed to independently regenerate the manuscript's experiment tables and scenario counts. For the eight original public data sources, see the dataset references in the accompanying manuscript.
+**Not included:** original source-image datasets (see the eight dataset references in the manuscript), the weights of non-deployed runs and cached features, the application's automated test suite and constructed recommendation scenarios, and the internal-test runs of the ResNet-50 and YOLO26s reference pipelines.
 
-Do not interpret a successful application launch as a reproduction of the paper's reported classification metrics or recommendation-validation results.
+A successful application launch is not, by itself, a reproduction of the paper's classification metrics; those can be checked against the result files in `experiments/results/`.
 
 ## 8. Troubleshooting
 
@@ -125,7 +128,7 @@ Do not interpret a successful application launch as a reproduction of the paper'
 | --- | --- |
 | `No module named streamlit` | Activate the intended environment and rerun `python -m pip install -r requirements.txt`. |
 | `torch` / `torchvision` import error | Install compatible PyTorch and torchvision builds in the same environment; use the official PyTorch installation selector if a platform-specific build is needed. |
-| Checkpoint missing or integrity-check failure | Keep `models/noerase_crt_balanced/seed_42/best_weights.pt` unchanged and restore it from the original ZIP. |
+| Checkpoint missing or integrity-check failure | Keep `models/noerase_crt_balanced/seed_42/best_weights.pt` unchanged and restore it from the repository. |
 | **Get recommendations** is disabled | Upload an image, confirm that it is lettuce, and check that the model and knowledge base load. |
 | Weather or town search is unavailable | Check internet connectivity, or enter coordinates manually; unavailable services should not be treated as measured data. |
 | No soil estimate or treatment reference appears | Geographic coverage or eligibility criteria may not be met. Review the report's missing-context and source explanations. |

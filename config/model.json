@@ -61,17 +61,16 @@
     "single"
   ],
   "preprocessing_verification": {
-    "status": "partial_training_transform_unconfirmed",
+    "status": "confirmed_against_training_code",
     "confirmed": [
       "image_size224",
-      "embedded_ImageNet_normalization"
-    ],
-    "assumed_from_previous_app": [
+      "embedded_ImageNet_normalization",
       "PIL_RGB_no_exif_transpose",
       "short_side224",
       "center_crop224",
       "bilinear",
       "antialias"
-    ]
+    ],
+    "source": "experiments/notebooks/B0_Master_10_Experiments.ipynb evaluation transform: Resize(224, BILINEAR, antialias=True) -> CenterCrop(224) -> ToTensor; normalisation inside the model"
   }
 }
